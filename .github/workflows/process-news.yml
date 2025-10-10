@@ -11,7 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
       - name: Process news files
         run: |
           mkdir -p _data
@@ -34,12 +37,13 @@ jobs:
             
             news_items.sort_by! { |item| item['date'] }.reverse!
             File.write('_data/news.yml', news_items.to_yaml)
+            puts 'Processed ' + news_items.size.to_s + ' news files'
           "
-      
+
       - name: Commit changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
           git add _data/news.yml
-          git diff --staged --quiet || git commit -m "Update news data"
+          git diff --staged --quiet || git commit -m "🤖 Auto-update news data"
           git push
