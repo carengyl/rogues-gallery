@@ -1,0 +1,45 @@
+name: Process News Files
+
+on:
+  push:
+    paths:
+      - 'assets/news/**'
+  workflow_dispatch:
+
+jobs:
+  process-news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Process news files
+        run: |
+          mkdir -p _data
+          ruby -e "
+            require 'yaml'
+            
+            news_items = []
+            Dir.glob('assets/news/*.txt').each do |file|
+              content = File.read(file, encoding: 'utf-8')
+              lines = content.split(\"\n\")
+              next if lines.size < 3
+              
+              news_items << {
+                'date' => lines[0].strip,
+                'source' => lines[1].strip,
+                'content' => lines[2..-1].join(\"\n\n\"),
+                'filename' => File.basename(file)
+              }
+            end
+            
+            news_items.sort_by! { |item| item['date'] }.reverse!
+            File.write('_data/news.yml', news_items.to_yaml)
+          "
+      
+      - name: Commit changes
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add _data/news.yml
+          git diff --staged --quiet || git commit -m "Update news data"
+          git push
