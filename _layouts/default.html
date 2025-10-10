@@ -4,28 +4,23 @@
 {% include head.html %}
 
 <body class="hack">
-
-  {% include header.html %}
-
-
   <div>
-    <div class="grid -around">
+    {% include header.html %}
+
+    <div class="grid -around" style="width: 100%;">
       <aside class="cell -2of12" role="navigation">
         {% include navigation.html %}
       </aside>
 
-      <main class="cell -7of12">
+      <main class="cell -9of12">
         {{ content }}
       </main>
-
-      <aside class="cell -2of12">
-      </aside>
     </div>
 
   </div>
-  {% include footer.html %}
-
+  <script src="js/news-ticker.js"></script>
   <script src="js/theme-toggle.js"></script>
+  {% include footer.html %}
 </body>
 
 </html>

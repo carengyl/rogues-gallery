@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         async loadNews() {
             try {
-                const response = await fetch('data/news.json');
+                const response = await fetch('data/latest-news.json');
                 this.newsItems = await response.json();
             } catch (error) {
                 console.error('Error loading news:', error);
@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         }
-
 
         async findAdImages() {
             try {
@@ -69,13 +68,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         createNewsElement(news) {
             return `
-        <div class="media">
-          <div class="media-left">
-            <div class="avatarholder">${news.source}</div>
-          </div>
-          <div class="media-body">
-            <div class="media-heading">${news.title}</div>
-            <div class="media-content">${news.content}</div>
+        <div class="news-item" style="display: inline-block; white-space: no-wrap; vertical-align: middle;">
+          <div class="media" style="display: inline-flex; align-items: center; height: 100%;">
+            <div class="media-left">
+              <div class="avatarholder">${news.source}</div>
+            </div>
+            <div class="media-body">
+              <div class="media-heading">${news.title}</div>
+              <div class="media-content">${news.content}</div>
+            </div>
           </div>
         </div>
       `;
@@ -83,15 +84,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         createAdElement(adPath) {
             return `
-        <div class="media">
-          <img src="${adPath}" alt="Реклама" width="100%">
+        <div class="ad-item" style="display: inline-block; padding: 0 20px; vertical-align: middle;">
+          <div class="media" style="display: inline-flex; align-items: center; height: 100%;">
+            <img src="${adPath}" alt="Реклама" style="height: 60px; display: block;">
+          </div>
         </div>
       `;
         }
 
         renderTicker() {
             if (this.newsItems.length === 0) {
-                this.marquee.innerHTML = '<div class="media">Новости загружаются...</div>';
+                this.marquee.innerHTML = '<div class="news-item" style="display: inline-block; padding: 0 20px;">Новости загружаются...</div>';
                 return;
             }
 
@@ -101,10 +104,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 tickerContent += this.createNewsElement(news);
 
                 const ad = this.getRandomAd();
-                tickerContent += this.createAdElement(ad);
+                if (ad) {
+                    tickerContent += this.createAdElement(ad);
+                }
             });
 
-            this.marquee.innerHTML = `<marquee direction="up" scrollamount="3" id="news-marquee" height="100%">${tickerContent}</marquee>`;
+            this.marquee.innerHTML = `
+                <marquee direction="left" behavior="scroll" scrollamount="5" style="display: block; width: 100%; height: 100%; white-space: nowrap;">
+                    ${tickerContent}
+                </marquee>
+            `;
         }
     }
 

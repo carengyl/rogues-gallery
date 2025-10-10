@@ -1,1 +1,11 @@
 {% include theme-toggle-button.html %}
+
+<div class="grid -around">
+    <aside class="cell -2of12">
+        {% include_relative widgets/weather-widget.html %}
+    </aside>
+
+    <div class="cell -9of12">
+        {% include_relative widgets/news-marquee.html %}
+    </div>
+</div>

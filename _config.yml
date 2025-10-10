@@ -32,6 +32,8 @@ navigation:
     url: /
   - text: Найт-Сити
     url: /night-city
+  - text: Новости
+    url: /news
 
 social:
   - service: vk
